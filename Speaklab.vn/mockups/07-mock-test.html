@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SpeakLab — Mock Test</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Fixed header and selection indicator bar
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #claude-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .header {
+      background: var(--bg-secondary);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+    .header .status { font-size: 0.7rem; color: var(--success); display: flex; align-items: center; gap: 0.4rem; }
+    .header .status::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #claude-content { padding: 2rem; min-height: 100%; }
+
+    .indicator-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .indicator-bar span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .indicator-bar .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><a href="https://github.com/obra/superpowers" style="color: inherit; text-decoration: none;">Superpowers Brainstorming</a></h1>
+    <div class="status">Connected</div>
+  </div>
+
+  <div class="main">
+    <div id="claude-content">
+      <style>
+  /* ===== SPEAKLAB MOCK TEST FULL — VIOLET + TEAL ===== */
+  .mt * { box-sizing: border-box; margin: 0; padding: 0; }
+  .mt {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+    color: #1E1B4B;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: 72px;
+  }
+  .mt a { color: inherit; text-decoration: none; }
+  .mt button { font-family: inherit; cursor: pointer; }
+
+  /* Navbar */
+  .mt-nav {
+    background: #1E1B4B;
+    color: #E0E7FF;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .mt-nav .logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 16px; font-weight: 700; color: #FFFFFF;
+  }
+  .mt-nav .logo .mark {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mt-nav .logo .mark img { width: 18px; height: 18px; }
+  .mt-nav .tabs {
+    display: flex; gap: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px; padding: 4px;
+  }
+  .mt-nav .tabs a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    color: #C7D2FE;
+  }
+  .mt-nav .tabs a.active { background: #FFFFFF; color: #1E1B4B; font-weight: 600; }
+  .mt-nav .spacer { flex: 1; }
+  .mt-nav .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    font-weight: 700; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* Slim progress strip */
+  .mt-progress {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .mt-progress-title { font-size: 13px; color: #475569; font-weight: 600; flex-shrink: 0; }
+  .mt-progress-bar {
+    flex: 1;
+    height: 6px;
+    background: #F1F5F9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .mt-progress-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, #7C3AED, #14B8A6);
+    border-radius: 999px;
+    transition: width 0.3s;
+  }
+  .mt-parts {
+    display: flex; gap: 6px;
+  }
+  .mt-parts .pp {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.4px;
+    background: #F1F5F9;
+    color: #94A3B8;
+  }
+  .mt-parts .pp.done { background: #ECFCCB; color: #4D7C0F; }
+  .mt-parts .pp.cur { background: #EDE9FE; color: #7C3AED; }
+
+  /* Container */
+  .mt-wrap { max-width: 880px; margin: 0 auto; padding: 28px 24px 40px; }
+
+  /* States */
+  .mt-state { display: none; }
+  .mt-state.active { display: block; }
+
+  /* Card */
+  .mt-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 30px 28px;
+  }
+
+  /* ----- Intro ----- */
+  .mt-intro {
+    text-align: center;
+  }
+  .mt-intro .ring-grad {
+    width: 110px; height: 110px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: conic-gradient(#7C3AED 0deg 120deg, #14B8A6 120deg 240deg, #F59E0B 240deg 360deg);
+    position: relative;
+  }
+  .mt-intro .ring-grad::after {
+    content: "🎙";
+    position: absolute;
+    inset: 12px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+  }
+  .mt-intro h1 {
+    font-size: 28px; color: #1E1B4B; font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .mt-intro .sub { color: #64748B; font-size: 15px; max-width: 480px; margin: 0 auto 24px; }
+  .mt-intro-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) { .mt-intro-row { grid-template-columns: 1fr; } }
+  .mt-intro-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: left;
+  }
+  .mt-intro-card .lbl {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .mt-intro-card.p1 .lbl { color: #1D4ED8; }
+  .mt-intro-card.p2 .lbl { color: #B45309; }
+  .mt-intro-card.p3 .lbl { color: #7C3AED; }
+  .mt-intro-card h4 { font-size: 14px; color: #1E1B4B; font-weight: 700; margin-bottom: 4px; }
+  .mt-intro-card p { font-size: 12px; color: #64748B; }
+  .mt-intro .start-cta {
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    border: 0;
+    padding: 14px 30px;
+    border-radius: 12px;
+    font-size: 15px; font-weight: 700;
+    box-shadow: 0 12px 24px rgba(124,58,237,0.28);
+  }
+  .mt-warn {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 18px;
+    font-size: 13px; color: #78350F;
+    text-align: left;
+  }
+  .mt-warn b { color: #92400E; font-weight: 700; }
+
+  /* Part headers shared */
+  .mt-q-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .mt-q-head .pbadge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .mt-q-head .pbadge.p1 { background: #EDE9FE; color: #7C3AED; }
+  .mt-q-head .pbadge.p2 { background: #FEF3C7; color: #B45309; }
+  .mt-q-head .pbadge.p3 { background: #FCE7F3; color: #BE185D; }
+  .mt-q-head .qcount {
+    font-size: 13px; color: #64748B; font-weight: 600;
+  }
+
+  .mt-question {
+    font-size: 22px; color: #1E1B4B;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .mt-topic-tag {
+    display: inline-block;
+    background: #DBEAFE; color: #1D4ED8;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 700;
+    margin-bottom: 18px;
+  }
+
+  .mt-mic-row {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 0;
+  }
+  .mt-mic {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7C3AED, #4338CA);
+    color: #FFFFFF;
+    border: 0;
+    font-size: 48px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(124, 58, 237, 0.32);
+  }
+  .mt-mic.rec {
+    background: linear-gradient(135deg, #F43F5E, #E11D48);
+    box-shadow: 0 12px 28px rgba(244, 63, 94, 0.32);
+    animation: pulseRec 1.4s infinite;
+  }
+  @keyframes pulseRec { 0%,100% { box-shadow: 0 12px 28px rgba(244, 63, 94, 0.32); } 50% { box-shadow: 0 12px 28px rgba(244, 63, 94, 0.5); } }
+  .mt-timer {
+    font-size: 38px; font-weight: 700;
+    color: #1E1B4B;
+    font-family: ui-monospace, monospace;
+    margin-top: 18px;
+    letter-spacing: -1px;
+  }
+  .mt-timer.rec { color: #F43F5E; }
+  .mt-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #F1F5F9;
+    font-size: 13px; color: #64748B;
+  }
+  .mt-foot button {
+    background: #1E1B4B;
+    color: #FFFFFF;
+    border: 0;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+  }
+
+  /* ----- Part 2 cue card ----- */
+  .mt-cue {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+    border: 1px solid #FCD34D;
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 24px rgba(245, 158, 11, 0.18);
+  }
+  .mt-cue .topic-lbl {
+    font-size: 11px; color: #92400E;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .mt-cue h3 {
+    font-size: 22px; color: #78350F;
+    font-weight: 700;
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+  .mt-cue .you-say {
+    font-size: 13px; color: #78350F;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .mt-cue ul { list-style: none; }
+  .mt-cue li {
+    padding: 6px 0;
+    color: #78350F;
+    font-size: 14px;
+    display: flex; gap: 10px;
+  }
+  .mt-cue li::before {
+    content: "▸"; color: #B45309; font-weight: 700;
+  }
+
+  .mt-prep {
+    background: #F8FAFC;
+    border: 1px dashed #C7D2FE;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .mt-prep .lbl { font-size: 13px; color: #475569; margin-bottom: 6px; }
+  .mt-prep .timer-prep { font-size: 36px; font-weight: 700; color: #7C3AED; font-family: ui-monospace, monospace; }
+  .mt-prep textarea {
+    margin-top: 12px;
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 10px;
+    font-family: inherit; font-size: 13px;
+    color: #1E1B4B;
+    resize: vertical;
+  }
+  .mt-prep textarea:focus { outline: 2px solid #C7D2FE; }
+  .mt-skip-prep {
+    background: transparent;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .mt-note-amber {
+    background: #FFFBEB;
+    border: 1px dashed #F59E0B;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px; color: #78350F;
+    line-height: 1.6;
+    margin-top: 14px;
+  }
+
+  /* ----- Wrap state ----- */
+  .mt-wrap-state {
+    text-align: center;
+  }
+  .mt-check-circle {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #14B8A6, #16A34A);
+    color: #FFFFFF;
+    font-size: 50px;
+    margin: 0 auto 22px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 28px rgba(20, 184, 166, 0.32);
+  }
+  .mt-wrap-state h1 {
+    font-size: 28px; color: #1E1B4B; font-weight: 700;
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+  }
+  .mt-wrap-state .sub { color: #64748B; font-size: 14px; margin-bottom: 22px; }
+  .mt-wrap-table {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: left;
+    margin-bottom: 22px;
+  }
+  .mt-wrap-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mt-wrap-table th { color: #64748B; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; text-align: left; padding: 6px 0; font-weight: 700; }
+  .mt-wrap-table td { padding: 10px 0; border-top: 1px solid #E2E8F0; color: #1E1B4B; font-weight: 500; }
+  .mt-wrap-table td.b { font-weight: 700; }
+  .mt-wrap-cta {
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    border: 0;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 15px; font-weight: 700;
+    box-shadow: 0 12px 24px rgba(124,58,237,0.28);
+  }
+
+  /* ----- Mock-nav ----- */
+  .mt-mocknav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #1E1B4B;
+    color: #C7D2FE;
+    padding: 12px 14px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    z-index: 40;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    flex-wrap: wrap;
+  }
+  .mt-mocknav .lbl {
+    font-size: 11px; color: #94A3B8;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .mt-mocknav .dot {
+    background: rgba(255,255,255,0.1);
+    color: #FFFFFF;
+    border: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer;
+  }
+  .mt-mocknav .dot:hover { background: rgba(255,255,255,0.18); }
+  .mt-mocknav .dot.active { background: linear-gradient(135deg, #7C3AED, #14B8A6); }
+</style>
+
+<div class="mt">
+
+  <!-- Navbar -->
+  <nav class="mt-nav">
+    <a href="00-landing.html" class="logo">
+      <span class="mark"><img src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Microphone/3D/microphone_3d.png" alt=""></span>
+      SpeakLab
+    </a>
+    <div class="tabs">
+      <a href="02-dashboard.html">Trang chủ</a>
+      <a href="04-question-bank.html">Luyện tập</a>
+      <a class="active">Mock Test</a>
+      <a>Câu tự thêm</a>
+      <a href="08-result.html">Tiến độ</a>
+    </div>
+    <div class="spacer"></div>
+    <span class="avatar">L</span>
+  </nav>
+
+  <!-- Slim progress -->
+  <div class="mt-progress">
+    <span class="mt-progress-title">Mock Test · Hometown</span>
+    <div class="mt-progress-bar"><div id="mt-pg" style="width: 12%;"></div></div>
+    <div class="mt-parts">
+      <span class="pp done">Part 1 ✓</span>
+      <span class="pp cur" id="mt-pp-cur">Part 2 ●</span>
+      <span class="pp">Part 3</span>
+    </div>
+  </div>
+
+  <div class="mt-wrap">
+
+    <!-- ===== State 1: Intro ===== -->
+    <div class="mt-state active" data-st="1">
+      <div class="mt-card mt-intro">
+        <div class="ring-grad"></div>
+        <h1>Sẵn sàng cho Mock Test full?</h1>
+        <p class="sub">Mô phỏng đúng kỳ thi IELTS Speaking thật. Sau khi xong, AI chấm 4 tiêu chí band tổng hợp.</p>
+
+        <div class="mt-intro-row">
+          <div class="mt-intro-card p1">
+            <div class="lbl">PART 1</div>
+            <h4>Câu hỏi quen thuộc</h4>
+            <p>4 câu · mỗi câu ~30s · chủ đề Hometown</p>
+          </div>
+          <div class="mt-intro-card p2">
+            <div class="lbl">PART 2</div>
+            <h4>Cue card long turn</h4>
+            <p>1 phút chuẩn bị · 2 phút nói liên tục</p>
+          </div>
+          <div class="mt-intro-card p3">
+            <div class="lbl">PART 3</div>
+            <h4>Câu hỏi sâu</h4>
+            <p>4 câu · mỗi câu ~45–60s · liên quan Part 2</p>
+          </div>
+        </div>
+
+        <button class="start-cta" onclick="window.mtGo('2')">▶ Bắt đầu Mock Test</button>
+
+        <div class="mt-warn">
+          ⚠️ <b>Lưu ý:</b> Một khi bắt đầu, bạn không thể tạm dừng. Hãy đảm bảo bạn ở nơi yên tĩnh và mic hoạt động ổn định.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== State 2: Part 1 ===== -->
+    <div class="mt-state" data-st="2">
+      <div class="mt-card">
+        <div class="mt-q-head">
+          <span class="pbadge p1">PART 1</span>
+          <span class="qcount">Câu 2/4</span>
+        </div>
+        <div class="mt-topic-tag">🏠 Hometown</div>
+        <div class="mt-question">Do you live in your hometown now?</div>
+
+        <div class="mt-mic-row">
+          <button class="mt-mic rec">🎤</button>
+          <div class="mt-timer rec">00:24</div>
+        </div>
+
+        <div class="mt-foot">
+          <span>còn lại 6 giây · ghi âm tự dừng khi hết</span>
+          <button onclick="window.mtGo('3')">Sang Part 2 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== State 3: Part 2 prep ===== -->
+    <div class="mt-state" data-st="3">
+      <div class="mt-card">
+        <div class="mt-q-head">
+          <span class="pbadge p2">PART 2</span>
+          <span class="qcount">1 phút để chuẩn bị</span>
+        </div>
+
+        <div class="mt-cue">
+          <div class="topic-lbl">Topic</div>
+          <h3>Describe a person you admire in your family</h3>
+          <div class="you-say">You should say:</div>
+          <ul>
+            <li>Who this person is</li>
+            <li>What they do</li>
+            <li>How long you have known them</li>
+            <li>And explain why you admire them</li>
+          </ul>
+        </div>
+
+        <div class="mt-prep">
+          <div class="lbl">⏱ Còn lại để ghi chú nháp</div>
+          <div class="timer-prep">00:42</div>
+          <textarea placeholder="Note nhanh trong 1 phút này...
+- Who: bố / mẹ / anh chị
+- What: nghề nghiệp, thói quen
+- Why admire: kiên nhẫn, hi sinh, etc."></textarea>
+          <button class="mt-skip-prep" onclick="window.mtGo('4')">⏭ Bỏ qua phần chuẩn bị</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== State 4: Part 2 recording ===== -->
+    <div class="mt-state" data-st="4">
+      <div class="mt-card">
+        <div class="mt-q-head">
+          <span class="pbadge p2">PART 2</span>
+          <span class="qcount">Long turn · 2 phút</span>
+        </div>
+        <div class="mt-question">Describe a person you admire in your family</div>
+        <div class="mt-topic-tag" style="background:#FEF3C7;color:#B45309;">Cue card đã hiện · nói liên tục</div>
+
+        <div class="mt-mic-row">
+          <button class="mt-mic rec">🎤</button>
+          <div class="mt-timer rec">01:42</div>
+        </div>
+
+        <div class="mt-note-amber">
+          📝 <b>Note nháp:</b> Who: mẹ tôi · What: giáo viên IELTS · How long: 25 năm · Why: kiên nhẫn, luôn động viên...
+        </div>
+
+        <div class="mt-foot">
+          <span>còn lại 18 giây</span>
+          <button onclick="window.mtGo('5')">Sang Part 3 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== State 5: Part 3 ===== -->
+    <div class="mt-state" data-st="5">
+      <div class="mt-card">
+        <div class="mt-q-head">
+          <span class="pbadge p3">PART 3</span>
+          <span class="qcount">Câu 1/4</span>
+        </div>
+        <div class="mt-topic-tag" style="background:#FCE7F3;color:#BE185D;">📚 Sâu theo Part 2</div>
+        <div class="mt-question">Why do you think family members influence us so much?</div>
+
+        <div class="mt-mic-row">
+          <button class="mt-mic rec">🎤</button>
+          <div class="mt-timer rec">00:38</div>
+        </div>
+
+        <div class="mt-foot">
+          <span>còn lại 22 giây</span>
+          <button onclick="window.mtGo('6')">Hoàn tất →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== State 6: Wrap ===== -->
+    <div class="mt-state" data-st="6">
+      <div class="mt-card mt-wrap-state">
+        <div class="mt-check-circle">✓</div>
+        <h1>Hoàn thành Mock Test!</h1>
+        <p class="sub">Đã ghi 7 phút 32 giây audio. AI đang xử lý — bạn có thể xem kết quả ngay.</p>
+
+        <div class="mt-wrap-table">
+          <table>
+            <thead>
+              <tr><th>Phần</th><th>Câu hỏi</th><th>Thời gian</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Part 1</td><td>4/4 đã trả lời</td><td class="b">~2:08</td></tr>
+              <tr><td>Part 2</td><td>1 cue card long turn</td><td class="b">2:00</td></tr>
+              <tr><td>Part 3</td><td>4/4 đã trả lời</td><td class="b">~3:24</td></tr>
+              <tr><td colspan="2"><b>Tổng cộng</b></td><td class="b" style="color:#7C3AED;">7:32 · ~4.2 MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <a href="08-result.html"><button class="mt-wrap-cta">📊 Xem kết quả & chấm bài</button></a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mock-nav -->
+  <div class="mt-mocknav">
+    <span class="lbl">MOCK NAV →</span>
+    <button class="dot active" data-go="1">1 · Intro</button>
+    <button class="dot" data-go="2">2 · Part 1</button>
+    <button class="dot" data-go="3">3 · P2 Prep</button>
+    <button class="dot" data-go="4">4 · P2 Nói</button>
+    <button class="dot" data-go="5">5 · Part 3</button>
+    <button class="dot" data-go="6">6 · Wrap</button>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  var states = document.querySelectorAll('.mt .mt-state');
+  var dots = document.querySelectorAll('.mt-mocknav .dot');
+  var pg = document.getElementById('mt-pg');
+  var ppCur = document.getElementById('mt-pp-cur');
+  // progress + part label per state
+  var progressMap = { '1': 5, '2': 25, '3': 45, '4': 65, '5': 85, '6': 100 };
+
+  function go(st) {
+    states.forEach(function(s) { s.classList.remove('active'); });
+    dots.forEach(function(d) { d.classList.remove('active'); });
+    var t = document.querySelector('.mt .mt-state[data-st="' + st + '"]');
+    if (t) t.classList.add('active');
+    var d = document.querySelector('.mt-mocknav .dot[data-go="' + st + '"]');
+    if (d) d.classList.add('active');
+    if (pg) pg.style.width = (progressMap[st] || 5) + '%';
+  }
+
+  dots.forEach(function(d) {
+    d.addEventListener('click', function() { go(d.dataset.go); });
+  });
+
+  window.mtGo = go;
+})();
+</script>
+
+    </div>
+  </div>
+
+  <div class="indicator-bar">
+    <span id="indicator-text">Click an option above, then return to the terminal</span>
+  </div>
+
+</body>
+</html>

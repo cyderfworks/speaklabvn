@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SpeakLab — Kết quả</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Fixed header and selection indicator bar
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #claude-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .header {
+      background: var(--bg-secondary);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+    .header .status { font-size: 0.7rem; color: var(--success); display: flex; align-items: center; gap: 0.4rem; }
+    .header .status::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #claude-content { padding: 2rem; min-height: 100%; }
+
+    .indicator-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .indicator-bar span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .indicator-bar .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><a href="https://github.com/obra/superpowers" style="color: inherit; text-decoration: none;">Superpowers Brainstorming</a></h1>
+    <div class="status">Connected</div>
+  </div>
+
+  <div class="main">
+    <div id="claude-content">
+      <style>
+  /* ===== SPEAKLAB RESULT — VIOLET + TEAL ===== */
+  .rs * { box-sizing: border-box; margin: 0; padding: 0; }
+  .rs {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+    color: #1E1B4B;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .rs a { color: inherit; text-decoration: none; }
+  .rs button { font-family: inherit; cursor: pointer; }
+
+  /* Navbar */
+  .rs-nav {
+    background: #1E1B4B;
+    color: #E0E7FF;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .rs-nav .logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 16px; font-weight: 700; color: #FFFFFF;
+  }
+  .rs-nav .logo .mark {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rs-nav .logo .mark img { width: 18px; height: 18px; }
+  .rs-nav .tabs {
+    display: flex; gap: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px; padding: 4px;
+  }
+  .rs-nav .tabs a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    color: #C7D2FE;
+  }
+  .rs-nav .tabs a.active { background: #FFFFFF; color: #1E1B4B; font-weight: 600; }
+  .rs-nav .spacer { flex: 1; }
+  .rs-nav .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    font-weight: 700; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* Container */
+  .rs-wrap { max-width: 1100px; margin: 0 auto; padding: 22px 24px 40px; }
+
+  /* Breadcrumb */
+  .rs-bc { color: #64748B; font-size: 13px; margin-bottom: 14px; }
+  .rs-bc b { color: #1E1B4B; font-weight: 600; }
+
+  /* Hero violet gradient */
+  .rs-hero {
+    background: linear-gradient(135deg, #7C3AED 0%, #818cf8 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 28px;
+    align-items: center;
+    box-shadow: 0 20px 50px rgba(124, 58, 237, 0.25);
+  }
+  @media (max-width: 800px) { .rs-hero { grid-template-columns: 1fr; text-align: center; } }
+  .rs-band-ring {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: conic-gradient(#FFFFFF 0deg 234deg, rgba(255,255,255,0.25) 234deg 360deg);
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rs-band-ring::after {
+    content: "";
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    position: absolute;
+    border: 6px solid rgba(255,255,255,0.18);
+  }
+  .rs-band-ring .num {
+    font-size: 60px; font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -2px;
+    z-index: 1;
+    line-height: 1;
+  }
+  .rs-band-ring .num small { font-size: 18px; font-weight: 500; opacity: 0.85; display: block; margin-top: 4px; }
+  .rs-hero .body {}
+  .rs-hero .meta {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; opacity: 0.92;
+    margin-bottom: 8px;
+  }
+  .rs-hero h1 {
+    font-size: 22px; font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .rs-hero .delta {
+    background: rgba(20, 184, 166, 0.25);
+    border: 1px solid rgba(167, 243, 208, 0.5);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 4px 0 14px;
+  }
+  .rs-hero .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rs-hero .h-btn {
+    background: rgba(255,255,255,0.15);
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+  .rs-hero .h-btn:hover { background: rgba(255,255,255,0.22); }
+
+  /* Section heading */
+  .rs h2 {
+    font-size: 13px; text-transform: uppercase;
+    letter-spacing: 1px; color: #7C3AED;
+    margin: 28px 0 14px;
+    font-weight: 700;
+  }
+
+  /* 4 criteria cards */
+  .rs-criteria {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 800px) { .rs-criteria { grid-template-columns: repeat(2, 1fr); } }
+  .rs-crit {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .rs-crit .lbl {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    color: #64748B;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .rs-crit .num {
+    font-size: 28px; font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .rs-crit.violet .num { color: #7C3AED; }
+  .rs-crit.lime .num { color: #4D7C0F; }
+  .rs-crit.amber .num { color: #B45309; }
+  .rs-crit.pink .num { color: #BE185D; }
+  .rs-crit .pg-bar {
+    height: 5px;
+    background: #F1F5F9;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .rs-crit .pg-bar > div { height: 100%; border-radius: 999px; }
+  .rs-crit.violet .pg-bar > div { background: #7C3AED; }
+  .rs-crit.lime .pg-bar > div { background: #84CC16; }
+  .rs-crit.amber .pg-bar > div { background: #F59E0B; }
+  .rs-crit.pink .pg-bar > div { background: #EC4899; }
+  .rs-crit .note { font-size: 12px; color: #475569; line-height: 1.5; }
+
+  /* Transcript card */
+  .rs-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .rs-card h3 {
+    font-size: 16px; color: #1E1B4B;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .rs-trans-text {
+    font-size: 15px;
+    color: #1E1B4B;
+    line-height: 1.85;
+    padding: 8px 0;
+  }
+  .rs-trans-text .gr {
+    background: #FEE2E2; color: #991B1B;
+    padding: 1px 4px;
+    border-radius: 4px;
+    text-decoration: line-through;
+  }
+  .rs-trans-text .gr-fix {
+    background: #DCFCE7; color: #166534;
+    padding: 1px 4px;
+    border-radius: 4px;
+    margin-left: 2px;
+    font-weight: 600;
+  }
+  .rs-trans-text .lex {
+    background: #FEF3C7;
+    padding: 1px 4px;
+    border-radius: 4px;
+    border-bottom: 2px solid #F59E0B;
+  }
+  .rs-trans-text .pron {
+    background: #FCE7F3;
+    padding: 1px 4px;
+    border-radius: 4px;
+    border-bottom: 2px dotted #EC4899;
+  }
+  .rs-trans-text .filler {
+    color: #94A3B8;
+    text-decoration: line-through;
+  }
+
+  .rs-trans-meta {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    background: #F8FAFC;
+    border: 1px dashed #C7D2FE;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 12px; color: #475569;
+  }
+  .rs-trans-meta b { color: #1E1B4B; font-weight: 700; }
+
+  .rs-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #475569; margin-top: 8px; }
+  .rs-legend .sw {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* 2-col detail */
+  .rs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  @media (max-width: 700px) { .rs-grid { grid-template-columns: 1fr; } }
+
+  .rs-issue-list { display: flex; flex-direction: column; gap: 10px; }
+  .rs-issue {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .rs-issue .row {
+    display: flex; align-items: baseline; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rs-issue .wrong { color: #BE123C; text-decoration: line-through; }
+  .rs-issue .right { color: #15803D; font-weight: 600; }
+  .rs-issue .why { font-size: 12px; color: #64748B; margin-top: 4px; line-height: 1.5; }
+
+  /* Pronunciation table */
+  .rs-pron-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rs-pron-table th {
+    text-align: left;
+    font-size: 11px; color: #64748B;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    font-weight: 700;
+    padding: 10px 8px;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  .rs-pron-table td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #F1F5F9;
+    color: #1E1B4B;
+    vertical-align: top;
+  }
+  .rs-pron-table tr:last-child td { border-bottom: 0; }
+  .rs-pron-table .word { font-weight: 700; }
+  .rs-pron-table .ipa { font-family: ui-monospace, monospace; color: #64748B; font-size: 12px; }
+  .rs-pron-table .analysis { color: #475569; font-size: 12px; }
+  .rs-pron-table .play-row { display: flex; gap: 6px; }
+  .rs-pron-table .play {
+    background: #FFE4E6; color: #BE123C;
+    border: 0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+  }
+  .rs-pron-table .play.ai { background: #DCFCE7; color: #15803D; }
+  .rs-tip-amber {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    color: #78350F;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .rs-tip-amber b { color: #92400E; font-weight: 700; }
+
+  /* Compare with sample */
+  .rs-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 700px) { .rs-compare { grid-template-columns: 1fr; } }
+  .rs-compare-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .rs-compare-card.user { border-left: 3px solid #7C3AED; }
+  .rs-compare-card.b7 { border-left: 3px solid #16A34A; }
+  .rs-compare-card .head {
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+  .rs-compare-card.user .head { color: #7C3AED; }
+  .rs-compare-card.b7 .head { color: #15803D; }
+  .rs-compare-card .text {
+    font-size: 13px; color: #1E1B4B;
+    line-height: 1.7;
+  }
+
+  .rs-suggest {
+    background: linear-gradient(135deg, #ECFCCB, #D9F99D);
+    border: 1px solid #BEF264;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #3F6212;
+  }
+  .rs-suggest h4 {
+    font-size: 13px; font-weight: 700;
+    color: #4D7C0F;
+    margin-bottom: 6px;
+  }
+  .rs-suggest em { color: #7C3AED; font-style: normal; font-weight: 600; }
+
+  /* Action strip */
+  .rs-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 26px;
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+  }
+  .rs-act {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #1E1B4B;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+  }
+  .rs-act:hover { border-color: #7C3AED; color: #7C3AED; }
+  .rs-act.primary {
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    border: 0;
+    margin-left: auto;
+    box-shadow: 0 8px 18px rgba(124,58,237,0.25);
+  }
+</style>
+
+<div class="rs">
+
+  <!-- Navbar -->
+  <nav class="rs-nav">
+    <a href="00-landing.html" class="logo">
+      <span class="mark"><img src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Microphone/3D/microphone_3d.png" alt=""></span>
+      SpeakLab
+    </a>
+    <div class="tabs">
+      <a href="02-dashboard.html">Trang chủ</a>
+      <a href="04-question-bank.html">Luyện tập</a>
+      <a href="07-mock-test.html">Mock Test</a>
+      <a>Câu tự thêm</a>
+      <a class="active">Tiến độ</a>
+    </div>
+    <div class="spacer"></div>
+    <span class="avatar">L</span>
+  </nav>
+
+  <div class="rs-wrap">
+
+    <div class="rs-bc">Tiến độ <span>›</span> Lịch sử bài <span>›</span> <b>Kết quả · 03/05/2026 · Part 1 — Hometown</b></div>
+
+    <!-- Hero -->
+    <div class="rs-hero">
+      <div style="position: relative;">
+        <div class="rs-band-ring">
+          <div class="num">6.5<small>BAND OVERALL</small></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span>📅 03/05/2026</span>
+          <span>⏱ 28 giây</span>
+          <span>🎙 Part 1 · Hometown</span>
+        </div>
+        <h1>What do you like most about your hometown?</h1>
+        <div class="delta">📈 +0.5 band so với lần trước (6.0 → 6.5)</div>
+        <div class="actions">
+          <button class="h-btn">▶ Nghe lại bài</button>
+          <button class="h-btn">📊 So với mục tiêu 7.0</button>
+          <button class="h-btn">🔁 Luyện lại</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 criteria -->
+    <h2>📊 4 tiêu chí band</h2>
+    <div class="rs-criteria">
+      <div class="rs-crit violet">
+        <div class="lbl">Fluency &amp; Coherence</div>
+        <div class="num">6.5</div>
+        <div class="pg-bar"><div style="width:65%;"></div></div>
+        <div class="note">Nói trôi chảy nhưng còn 7 filler ("uhm").</div>
+      </div>
+      <div class="rs-crit lime">
+        <div class="lbl">Lexical Resource</div>
+        <div class="num">7.0</div>
+        <div class="pg-bar"><div style="width:70%;"></div></div>
+        <div class="note">Có 3 từ band 7+ và 1 idiom — tốt!</div>
+      </div>
+      <div class="rs-crit amber">
+        <div class="lbl">Grammar</div>
+        <div class="num">6.0</div>
+        <div class="pg-bar"><div style="width:60%;"></div></div>
+        <div class="note">4 lỗi subject-verb agreement.</div>
+      </div>
+      <div class="rs-crit pink">
+        <div class="lbl">Pronunciation</div>
+        <div class="num">6.5</div>
+        <div class="pg-bar"><div style="width:65%;"></div></div>
+        <div class="note">/θ/ /ð/ chưa rõ, ending consonants nuốt.</div>
+      </div>
+    </div>
+
+    <!-- Transcript -->
+    <h2>📝 Transcript bài bạn</h2>
+    <div class="rs-card">
+      <h3>Highlights inline — click vào từ để nghe lại</h3>
+      <div class="rs-trans-text">
+        Uhm <span class="filler">uhm</span>, what I love most about my hometown is the <span class="lex">really</span> friendly people. <span class="pron">There</span> <span class="gr">is</span><span class="gr-fix">are</span> a lot of small shops and they <span class="gr">has</span><span class="gr-fix">have</span> <span class="pron">amazing</span> food. People in my hometown <span class="gr">is</span><span class="gr-fix">are</span> <span class="lex">really</span> friendly and <span class="lex">really</span> kind. <span class="filler">like</span> Everyone knows <span class="pron">each other</span> and that <span class="gr">make</span><span class="gr-fix">makes</span> me feel comfortable. The food there is <span class="lex">really</span> tasty and the <span class="pron">vibrant</span> atmosphere is something I <span class="lex">really</span> love.
+      </div>
+
+      <div class="rs-trans-meta">
+        <span>📝 <b>142 từ</b></span><span>·</span>
+        <span>⏱ <b>28 giây</b></span><span>·</span>
+        <span>⚡ <b>138 wpm</b> (good)</span><span>·</span>
+        <span>🌫 <b>7 filler</b></span><span>·</span>
+        <span>📚 <b>4 grammar</b></span><span>·</span>
+        <span>🔤 <b>6 pron</b></span>
+      </div>
+
+      <div class="rs-legend">
+        <span><span class="sw" style="background:#FEE2E2;"></span> Grammar (sửa)</span>
+        <span><span class="sw" style="background:#FEF3C7;border-bottom:2px solid #F59E0B;"></span> Lexical lủng củng</span>
+        <span><span class="sw" style="background:#FCE7F3;border-bottom:2px dotted #EC4899;"></span> Pronunciation</span>
+        <span><span class="sw" style="background:#F1F5F9;"></span> Filler</span>
+      </div>
+    </div>
+
+    <!-- Detail 2 col -->
+    <h2>🔍 Phân tích chi tiết lỗi</h2>
+    <div class="rs-grid">
+
+      <div class="rs-card">
+        <h3>📚 4 lỗi Grammar</h3>
+        <div class="rs-issue-list">
+          <div class="rs-issue">
+            <div class="row"><span class="wrong">There is</span>→<span class="right">There are</span></div>
+            <div class="why">Chủ ngữ "shops" số nhiều → động từ "are".</div>
+          </div>
+          <div class="rs-issue">
+            <div class="row"><span class="wrong">they has</span>→<span class="right">they have</span></div>
+            <div class="why">"They" là số nhiều — luôn dùng "have", không "has".</div>
+          </div>
+          <div class="rs-issue">
+            <div class="row"><span class="wrong">people is</span>→<span class="right">people are</span></div>
+            <div class="why">"People" số nhiều → "are". (Lưu ý: "person" mới dùng "is".)</div>
+          </div>
+          <div class="rs-issue">
+            <div class="row"><span class="wrong">that make</span>→<span class="right">that makes</span></div>
+            <div class="why">Chủ ngữ "that" dùng động từ số ít.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rs-card">
+        <h3>🔤 2 từ dùng lủng củng</h3>
+        <div class="rs-issue-list">
+          <div class="rs-issue">
+            <div class="row"><b>"really"</b> · lặp <b style="color:#BE123C;">5 lần</b></div>
+            <div class="why">Thay bằng: <em style="color:#7C3AED;">incredibly · genuinely · truly · extremely</em>. Lặp từ giảm Lexical band.</div>
+          </div>
+          <div class="rs-issue">
+            <div class="row"><b>"cares about"</b> · generic</div>
+            <div class="why">Thay bằng collocation band 7+: <em style="color:#7C3AED;">takes pride in · is passionate about · is dedicated to</em>.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pronunciation -->
+    <h2>🎤 Pronunciation feedback</h2>
+    <div class="rs-card">
+      <table class="rs-pron-table">
+        <thead>
+          <tr>
+            <th>Từ</th>
+            <th>IPA chuẩn</th>
+            <th>Phân tích</th>
+            <th>Nghe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="word">vibrant</span></td>
+            <td><span class="ipa">/ˈvaɪbrənt/</span></td>
+            <td class="analysis">Bạn nuốt âm /t/ ending. Cần phát rõ "vai-brənt".</td>
+            <td><div class="play-row"><button class="play">▶ Bạn</button><button class="play ai">▶ AI mẫu</button></div></td>
+          </tr>
+          <tr>
+            <td><span class="word">amazing</span></td>
+            <td><span class="ipa">/əˈmeɪzɪŋ/</span></td>
+            <td class="analysis">Trọng âm sai — bạn nhấn vào "a-", phải nhấn "-mei-".</td>
+            <td><div class="play-row"><button class="play">▶ Bạn</button><button class="play ai">▶ AI mẫu</button></div></td>
+          </tr>
+          <tr>
+            <td><span class="word">each other</span></td>
+            <td><span class="ipa">/iːtʃ ˈʌðər/</span></td>
+            <td class="analysis">Âm /ð/ trong "other" chưa rõ — lưỡi cần chạm răng trên.</td>
+            <td><div class="play-row"><button class="play">▶ Bạn</button><button class="play ai">▶ AI mẫu</button></div></td>
+          </tr>
+          <tr>
+            <td><span class="word">there</span></td>
+            <td><span class="ipa">/ðer/</span></td>
+            <td class="analysis">Âm /ð/ đầu phát thành /d/ — phổ biến với người Việt.</td>
+            <td><div class="play-row"><button class="play">▶ Bạn</button><button class="play ai">▶ AI mẫu</button></div></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="rs-tip-amber">
+        💡 <b>Đề xuất luyện chuyên đề /θ/ /ð/:</b> Bạn lặp lỗi này 6 lần trong 7 ngày qua. AI có sẵn bài luyện 15 phút riêng cho âm này — <a href="02-dashboard.html" style="color:#7C3AED;font-weight:700;">vào dashboard</a> để bắt đầu.
+      </div>
+    </div>
+
+    <!-- Compare with sample B7 -->
+    <h2>🆚 So sánh với Sample Band 7</h2>
+    <div class="rs-compare">
+      <div class="rs-compare-card user">
+        <div class="head">Bạn nói (Band 6.5)</div>
+        <div class="text">"What I love most about my hometown is the <em style="color:#BE123C;">really friendly</em> people. <em style="color:#BE123C;">There is</em> a lot of small shops and they <em style="color:#BE123C;">has</em> amazing food..."</div>
+      </div>
+      <div class="rs-compare-card b7">
+        <div class="head">Sample Band 7</div>
+        <div class="text">"What I love most about my hometown is probably the <em style="color:#15803D;">vibrant atmosphere</em> — it has this <em style="color:#15803D;">amazing sense of community</em>, and the local street food is <em style="color:#15803D;">second to none</em>..."</div>
+      </div>
+    </div>
+
+    <div class="rs-suggest">
+      <h4>✨ 2 nâng cấp đề xuất</h4>
+      <div style="margin-bottom: 6px;"><b>1.</b> Thay <em>"really friendly"</em> bằng <em>"warm and welcoming"</em> hoặc <em>"have an amazing sense of community"</em>.</div>
+      <div><b>2.</b> Thay <em>"the food is really tasty"</em> bằng <em>"the local street food is second to none"</em> — idiom band 7+.</div>
+    </div>
+
+    <!-- Actions -->
+    <div class="rs-actions">
+      <button class="rs-act">📄 Xuất PDF</button>
+      <button class="rs-act">⭐ Lưu collection</button>
+      <button class="rs-act">📊 Thêm vào biểu đồ</button>
+      <button class="rs-act primary">🔁 Luyện lại câu này</button>
+    </div>
+
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="indicator-bar">
+    <span id="indicator-text">Click an option above, then return to the terminal</span>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SpeakLab — Dashboard</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Fixed header and selection indicator bar
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #claude-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .header {
+      background: var(--bg-secondary);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+    .header .status { font-size: 0.7rem; color: var(--success); display: flex; align-items: center; gap: 0.4rem; }
+    .header .status::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #claude-content { padding: 2rem; min-height: 100%; }
+
+    .indicator-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .indicator-bar span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .indicator-bar .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><a href="https://github.com/obra/superpowers" style="color: inherit; text-decoration: none;">Superpowers Brainstorming</a></h1>
+    <div class="status">Connected</div>
+  </div>
+
+  <div class="main">
+    <div id="claude-content">
+      <style>
+  /* ===== SPEAKLAB DASHBOARD — VIOLET + TEAL ===== */
+  .db * { box-sizing: border-box; margin: 0; padding: 0; }
+  .db {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+    color: #1E1B4B;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .db a { color: inherit; text-decoration: none; }
+  .db button { font-family: inherit; cursor: pointer; }
+
+  /* ----- Top navbar ----- */
+  .db-nav {
+    background: #1E1B4B;
+    color: #E0E7FF;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 18px;
+    position: sticky; top: 0; z-index: 30;
+  }
+  .db-nav .logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 16px; font-weight: 700;
+    color: #FFFFFF;
+  }
+  .db-nav .logo .mark {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .db-nav .logo .mark img { width: 18px; height: 18px; }
+  .db-nav .tabs {
+    display: flex; gap: 4px;
+    margin-left: 14px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .db-nav .tabs a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    color: #C7D2FE;
+    transition: all 0.15s;
+  }
+  .db-nav .tabs a:hover { color: #FFFFFF; }
+  .db-nav .tabs a.active { background: #FFFFFF; color: #1E1B4B; font-weight: 600; }
+  .db-nav .spacer { flex: 1; }
+  .db-nav .right { display: flex; align-items: center; gap: 14px; }
+  .db-nav .bell {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #C7D2FE;
+    font-size: 16px;
+    position: relative;
+  }
+  .db-nav .bell::after {
+    content: "";
+    position: absolute; top: 8px; right: 9px;
+    width: 7px; height: 7px;
+    background: #F43F5E;
+    border-radius: 50%;
+    border: 2px solid #1E1B4B;
+  }
+  .db-nav .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    font-weight: 700; font-size: 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .db-nav .who { font-size: 13px; color: #C7D2FE; }
+  .db-nav .who b { color: #FFFFFF; font-weight: 600; }
+
+  /* ----- Container ----- */
+  .db-wrap {
+    max-width: 1200px; margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* ----- Trial banner ----- */
+  .db-trial {
+    background: linear-gradient(90deg, #FEF3C7, #FDE68A);
+    border: 1px solid #FCD34D;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+  }
+  .db-trial .ico { font-size: 22px; }
+  .db-trial .body { flex: 1; font-size: 14px; color: #78350F; }
+  .db-trial .body b { color: #92400E; font-weight: 700; }
+  .db-trial .upg {
+    background: #1E1B4B;
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    border: 0;
+  }
+
+  /* ----- Greeting ----- */
+  .db-greet { margin-bottom: 22px; }
+  .db-greet h1 {
+    font-size: 26px; font-weight: 700; color: #1E1B4B;
+    letter-spacing: -0.4px;
+  }
+  .db-greet p { color: #64748B; font-size: 14px; margin-top: 4px; }
+
+  /* ----- Layout ----- */
+  .db-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 1000px) { .db-grid { grid-template-columns: 1fr; } }
+
+  /* ----- Card ----- */
+  .db-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: box-shadow 0.2s;
+  }
+  .db-card:hover { box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04); }
+  .db-card h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px;
+    color: #64748B; font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* ----- Stat cards row ----- */
+  .db-stats {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 800px) { .db-stats { grid-template-columns: 1fr; } }
+
+  /* Streak */
+  .db-streak .big {
+    display: flex; align-items: baseline; gap: 6px;
+    font-weight: 700;
+  }
+  .db-streak .num { font-size: 30px; color: #1E1B4B; }
+  .db-streak .unit { color: #475569; font-size: 14px; font-weight: 500; }
+  .db-streak .days {
+    display: flex; gap: 5px; margin-top: 12px;
+  }
+  .db-streak .day {
+    flex: 1;
+    background: #F1F5F9;
+    border-radius: 8px;
+    padding: 8px 0;
+    text-align: center;
+    color: #94A3B8;
+    font-size: 11px;
+  }
+  .db-streak .day.done { background: #EEF2FF; color: #4338CA; }
+  .db-streak .day .ic { font-size: 16px; display: block; margin-bottom: 2px; }
+  .db-streak .day.done .ic { color: #4338CA; }
+
+  /* Band ring */
+  .db-band {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .db-band .ring {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: conic-gradient(#7C3AED 0deg 234deg, #E2E8F0 234deg 360deg);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .db-band .ring::after {
+    content: "6.5";
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #1E1B4B;
+    font-size: 18px;
+  }
+  .db-band .meta { font-size: 13px; color: #475569; }
+  .db-band .meta b { display: block; color: #1E1B4B; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .db-band .meta .target { color: #14B8A6; font-weight: 600; }
+
+  /* Days to exam */
+  .db-exam .num { font-size: 30px; font-weight: 700; color: #1E1B4B; }
+  .db-exam .num span { font-size: 14px; font-weight: 500; color: #64748B; margin-left: 4px; }
+  .db-exam .meta { color: #64748B; font-size: 13px; margin-top: 4px; }
+  .db-exam .meta b { color: #1E1B4B; font-weight: 600; }
+
+  /* ----- AI Insights ----- */
+  .db-ai {
+    background: linear-gradient(135deg, #CCFBF1 0%, #D9F99D 100%);
+    border: 1px solid #5EEAD4;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .db-ai .head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 4px;
+  }
+  .db-ai h3 {
+    font-size: 17px; color: #134E4A; font-weight: 700;
+    text-transform: none; letter-spacing: 0;
+  }
+  .db-ai .desc { font-size: 13px; color: #115E59; margin-bottom: 14px; }
+  .db-ai-list { display: flex; flex-direction: column; gap: 8px; }
+  .db-ai-item {
+    background: #FFFFFF;
+    border: 1px solid rgba(20, 184, 166, 0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .db-ai-item .body { flex: 1; }
+  .db-ai-item .title { font-size: 14px; font-weight: 600; color: #1E1B4B; }
+  .db-ai-item .sub { font-size: 12px; color: #64748B; margin-top: 2px; }
+  .db-ai-item .start {
+    background: #1E1B4B; color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    border: 0;
+  }
+  .db-ai-item .done {
+    background: #DCFCE7; color: #15803D;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  /* ----- Topic table ----- */
+  .db-topics .head-row {
+    display: flex; align-items: center;
+    margin-bottom: 4px;
+  }
+  .db-topics h3 { flex: 1; }
+  .db-topics .add { font-size: 13px; color: #7C3AED; font-weight: 600; }
+  .db-topics table {
+    width: 100%; border-collapse: collapse;
+    margin-top: 8px;
+  }
+  .db-topics th {
+    text-align: left;
+    font-size: 11px; color: #64748B; text-transform: uppercase;
+    letter-spacing: 0.5px; font-weight: 600;
+    padding: 8px 0;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .db-topics td {
+    padding: 12px 0;
+    border-bottom: 1px solid #F1F5F9;
+    font-size: 14px;
+  }
+  .db-topics tr:last-child td { border-bottom: 0; }
+  .db-topics .topic {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #1E1B4B; font-weight: 600;
+  }
+  .db-topics .topic .em {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #EEF2FF;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .db-topics .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 600;
+    margin-right: 4px;
+  }
+  .db-topics .tag.p1 { background: #DBEAFE; color: #1D4ED8; }
+  .db-topics .tag.p2 { background: #FEF3C7; color: #B45309; }
+  .db-topics .tag.p3 { background: #EDE9FE; color: #7C3AED; }
+  .db-topics .pg {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .db-topics .pg-bar {
+    flex: 1;
+    height: 6px;
+    background: #F1F5F9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .db-topics .pg-bar > div {
+    height: 100%;
+    background: #14B8A6;
+    border-radius: 999px;
+  }
+  .db-topics .pg-num { font-size: 12px; color: #475569; font-weight: 600; min-width: 60px; text-align: right; }
+
+  /* ----- Sidebar tasks ----- */
+  .db-side h2 {
+    font-size: 14px; color: #1E1B4B;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .db-side h2 .count {
+    background: #EEF2FF; color: #4338CA;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+  .db-task {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .db-task.urgent { background: #FFF1F2; border-color: #FECACA; }
+  .db-task .top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .db-task .due {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    color: #64748B;
+  }
+  .db-task.urgent .due { color: #BE123C; }
+  .db-task .mode {
+    font-size: 11px; color: #475569;
+    background: #F1F5F9;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .db-task .title {
+    font-size: 13px; color: #1E1B4B;
+    line-height: 1.5;
+    margin: 4px 0 10px;
+    font-weight: 500;
+  }
+  .db-task .row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .db-task .btn {
+    background: #7C3AED; color: #FFFFFF;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    border: 0;
+  }
+  .db-task.urgent .btn { background: #F43F5E; }
+  .db-task .btn.ghost { background: #FFFFFF; color: #1E1B4B; border: 1px solid #E2E8F0; }
+  .db-task .status {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .db-task .status.doing { background: #EDE9FE; color: #7C3AED; }
+  .db-task .status.wait { background: #FEF3C7; color: #B45309; }
+</style>
+
+<div class="db">
+
+  <!-- Navbar -->
+  <nav class="db-nav">
+    <a href="00-landing.html" class="logo">
+      <span class="mark"><img src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Microphone/3D/microphone_3d.png" alt=""></span>
+      SpeakLab
+    </a>
+    <div class="tabs">
+      <a class="active">Trang chủ</a>
+      <a href="04-question-bank.html">Luyện tập</a>
+      <a href="07-mock-test.html">Mock Test</a>
+      <a>Câu tự thêm</a>
+      <a href="08-result.html">Tiến độ</a>
+      <a>Cài đặt</a>
+    </div>
+    <div class="spacer"></div>
+    <div class="right">
+      <span class="bell">🔔</span>
+      <span class="avatar">L</span>
+      <span class="who">Linh <b>Nguyễn</b></span>
+    </div>
+  </nav>
+
+  <div class="db-wrap">
+
+    <!-- Trial banner -->
+    <div class="db-trial">
+      <div class="ico">🎁</div>
+      <div class="body">Bạn đang dùng thử miễn phí · còn <b>9 ngày</b> · truy cập đầy đủ tính năng tới <b>17/05/2026</b>.</div>
+      <button class="upg">Nâng cấp gói →</button>
+    </div>
+
+    <!-- Greeting -->
+    <div class="db-greet">
+      <h1>Xin chào, Linh! 👋</h1>
+      <p>Hôm nay bạn còn <b style="color:#1E1B4B;">2 bài luyện</b> để giữ chuỗi <b style="color:#1E1B4B;">12 ngày</b> liên tiếp.</p>
+    </div>
+
+    <!-- Two-column grid -->
+    <div class="db-grid">
+
+      <!-- Main column -->
+      <div class="db-main">
+
+        <!-- Stat cards -->
+        <div class="db-stats">
+
+          <div class="db-card db-streak">
+            <h3>⚡ Chuỗi luyện</h3>
+            <div class="big">
+              <span class="num">12</span>
+              <span class="unit">ngày liên tiếp</span>
+            </div>
+            <div class="days">
+              <div class="day done"><span class="ic">⚡</span>T2</div>
+              <div class="day done"><span class="ic">⚡</span>T3</div>
+              <div class="day done"><span class="ic">⚡</span>T4</div>
+              <div class="day done"><span class="ic">⚡</span>T5</div>
+              <div class="day done"><span class="ic">⚡</span>T6</div>
+              <div class="day"><span class="ic" style="color:#CBD5E1;">⚡</span>T7</div>
+              <div class="day"><span class="ic" style="color:#CBD5E1;">⚡</span>CN</div>
+            </div>
+          </div>
+
+          <div class="db-card">
+            <h3>🎯 Band hiện tại</h3>
+            <div class="db-band">
+              <div class="ring"></div>
+              <div class="meta">
+                <b>6.5 → 7.5</b>
+                <span class="target">+1.0 mục tiêu</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="db-card db-exam">
+            <h3>📅 Còn tới ngày thi</h3>
+            <div class="num">47<span>ngày nữa</span></div>
+            <div class="meta"><b>14/06/2026</b> · IELTS Academic</div>
+          </div>
+
+        </div>
+
+        <!-- AI Insights -->
+        <div class="db-ai">
+          <div class="head">
+            <h3>✨ AI Insights — bài luyện hôm nay</h3>
+          </div>
+          <div class="desc">Dựa trên lỗi lặp lại của bạn 7 ngày qua, AI đề xuất 4 bài luyện này:</div>
+          <div class="db-ai-list">
+
+            <div class="db-ai-item">
+              <div class="body">
+                <div class="title">Luyện phát âm: âm /θ/ và /ð/</div>
+                <div class="sub">15 phút · ưu tiên cao — bạn nói nhầm 6 lần tuần qua</div>
+              </div>
+              <button class="start">Bắt đầu</button>
+            </div>
+
+            <div class="db-ai-item">
+              <div class="body">
+                <div class="title">Cải thiện Grammar: thì hiện tại hoàn thành</div>
+                <div class="sub">20 phút · 4 lỗi trong bài Mock Test gần nhất</div>
+              </div>
+              <button class="start">Bắt đầu</button>
+            </div>
+
+            <div class="db-ai-item">
+              <div class="body">
+                <div class="title">Mở rộng Vocabulary chủ đề Work</div>
+                <div class="sub">15 phút · từ vựng band 7+ bạn chưa quen</div>
+              </div>
+              <button class="start">Bắt đầu</button>
+            </div>
+
+            <div class="db-ai-item">
+              <div class="body">
+                <div class="title">Mock Test ngắn — Part 1 chủ đề Hometown</div>
+                <div class="sub">5 phút · để giữ chuỗi luyện hôm nay</div>
+              </div>
+              <span class="done">✓ Đã hoàn thành</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Topics table -->
+        <div class="db-card db-topics">
+          <div class="head-row">
+            <h3>Topic đang luyện</h3>
+            <a href="04-question-bank.html" class="add">+ Thêm topic</a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Part</th>
+                <th>Tiến độ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="topic"><span class="em">🏠</span>Hometown</span></td>
+                <td><span class="tag p1">Part 1</span><span class="tag p3">Part 3</span></td>
+                <td><div class="pg"><div class="pg-bar"><div style="width:75%;"></div></div><span class="pg-num">75% · 15/20</span></div></td>
+              </tr>
+              <tr>
+                <td><span class="topic"><span class="em">🎵</span>Music</span></td>
+                <td><span class="tag p1">Part 1</span><span class="tag p2">Part 2</span></td>
+                <td><div class="pg"><div class="pg-bar"><div style="width:55%;"></div></div><span class="pg-num">55% · 11/20</span></div></td>
+              </tr>
+              <tr>
+                <td><span class="topic"><span class="em">💼</span>Work</span></td>
+                <td><span class="tag p1">P1</span><span class="tag p2">P2</span><span class="tag p3">P3</span></td>
+                <td><div class="pg"><div class="pg-bar"><div style="width:30%;"></div></div><span class="pg-num">30% · 6/20</span></div></td>
+              </tr>
+              <tr>
+                <td><span class="topic"><span class="em">🌍</span>Travel</span></td>
+                <td><span class="tag p2">Part 2</span></td>
+                <td><div class="pg"><div class="pg-bar"><div style="width:10%;"></div></div><span class="pg-num">10% · 2/20</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="db-side">
+        <h2>📌 Bài tập hôm nay <span class="count">3/5</span></h2>
+
+        <div class="db-task urgent">
+          <div class="top">
+            <span class="due">⏰ Hết hạn hôm nay</span>
+            <span class="mode">Mode Thi thử</span>
+          </div>
+          <div class="title">Ghi âm Part 2 — Describe a person you admire</div>
+          <div class="row">
+            <span></span>
+            <button class="btn">🎙 Ghi âm</button>
+          </div>
+        </div>
+
+        <div class="db-task">
+          <div class="top">
+            <span class="due">Hạn 02/05</span>
+            <span class="mode">Mode Học</span>
+          </div>
+          <div class="title">Đọc sample Band 7 — Hometown</div>
+          <div class="row">
+            <span class="status doing">Đang làm</span>
+            <button class="btn">Tiếp tục</button>
+          </div>
+        </div>
+
+        <div class="db-task">
+          <div class="top">
+            <span class="due">Hạn 03/05</span>
+            <span class="mode">Shadowing</span>
+          </div>
+          <div class="title">Shadowing 3 câu mẫu Part 1</div>
+          <div class="row">
+            <span></span>
+            <button class="btn">Bắt đầu</button>
+          </div>
+        </div>
+
+        <div class="db-task">
+          <div class="top">
+            <span class="due">Hạn 04/05</span>
+            <span class="mode">Review</span>
+          </div>
+          <div class="title">Xem lại Mock Test gần nhất</div>
+          <div class="row">
+            <span class="status wait">Đang chờ review</span>
+            <button class="btn ghost">Xem</button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="indicator-bar">
+    <span id="indicator-text">Click an option above, then return to the terminal</span>
+  </div>
+
+</body>
+</html>

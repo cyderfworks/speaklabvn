@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SpeakLab — Tổng quan thiết kế</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Fixed header and selection indicator bar
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #claude-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .header {
+      background: var(--bg-secondary);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+    .header .status { font-size: 0.7rem; color: var(--success); display: flex; align-items: center; gap: 0.4rem; }
+    .header .status::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #claude-content { padding: 2rem; min-height: 100%; }
+
+    .indicator-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .indicator-bar span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .indicator-bar .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><a href="https://github.com/obra/superpowers" style="color: inherit; text-decoration: none;">Superpowers Brainstorming</a></h1>
+    <div class="status">Connected</div>
+  </div>
+
+  <div class="main">
+    <div id="claude-content">
+      <style>
+  /* ===== SPEAKLAB OVERVIEW — VIOLET + TEAL ===== */
+  .ov * { box-sizing: border-box; margin: 0; padding: 0; }
+  .ov {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+    color: #1E1B4B;
+    line-height: 1.55;
+    padding: 36px 24px 60px;
+    min-height: 100vh;
+  }
+  .ov-wrap { max-width: 1100px; margin: 0 auto; }
+
+  /* Hero header */
+  .ov-hero {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 36px;
+    display: flex; align-items: center; gap: 24px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+    margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .ov-hero::after {
+    content: "";
+    position: absolute; right: -40px; top: -40px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.12), transparent 70%);
+    pointer-events: none;
+  }
+  .ov-hero .mark {
+    width: 80px; height: 80px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 12px 24px rgba(124, 58, 237, 0.3);
+  }
+  .ov-hero .mark img { width: 50px; height: 50px; object-fit: contain; }
+  .ov-hero .body { flex: 1; }
+  .ov-hero .eyebrow {
+    display: inline-block;
+    background: #EEF2FF; color: #4338CA;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .ov-hero h1 {
+    font-size: 30px; font-weight: 700;
+    letter-spacing: -0.6px;
+    color: #1E1B4B;
+    margin-bottom: 4px;
+  }
+  .ov-hero p { color: #475569; font-size: 14px; }
+
+  /* Section */
+  .ov h2 {
+    font-size: 13px; text-transform: uppercase;
+    letter-spacing: 1px; color: #7C3AED;
+    margin: 28px 0 14px;
+    font-weight: 700;
+  }
+
+  /* Palette swatches */
+  .ov-pal {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 18px;
+  }
+  @media (max-width: 700px) { .ov-pal { grid-template-columns: repeat(3, 1fr); } }
+  .ov-sw {
+    border-radius: 10px;
+    padding: 14px 12px;
+    color: #FFFFFF;
+    text-align: center;
+  }
+  .ov-sw.light { color: #1E1B4B; border: 1px solid #E2E8F0; }
+  .ov-sw .role { font-size: 11px; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; }
+  .ov-sw .hex { font-size: 14px; font-weight: 700; margin-top: 4px; font-family: ui-monospace, "SF Mono", monospace; }
+
+  /* Tech pills */
+  .ov-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ov-pill {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #1E1B4B;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .ov-pill b { color: #7C3AED; font-weight: 700; }
+
+  /* Mockup card grid */
+  .ov-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 700px) { .ov-grid { grid-template-columns: 1fr; } }
+  .ov-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 22px;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .ov-card:hover {
+    transform: translateY(-2px);
+    border-color: #7C3AED;
+    box-shadow: 0 12px 28px rgba(124, 58, 237, 0.08);
+  }
+  .ov-card .top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .ov-card .num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ov-card h3 { font-size: 16px; color: #1E1B4B; font-weight: 700; }
+  .ov-card .path {
+    font-size: 12px; color: #64748B;
+    font-family: ui-monospace, "SF Mono", monospace;
+    background: #F1F5F9;
+    border-radius: 6px;
+    padding: 3px 8px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .ov-card ul {
+    list-style: none;
+    color: #475569;
+    font-size: 13px;
+  }
+  .ov-card li {
+    padding: 4px 0;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .ov-card li::before {
+    content: "•"; color: #14B8A6;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ov-card .arrow {
+    color: #7C3AED;
+    font-size: 13px; font-weight: 600;
+    margin-top: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  /* Footer note */
+  .ov-foot {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid #E2E8F0;
+    color: #64748B;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .ov-foot code {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #7C3AED;
+  }
+</style>
+
+<div class="ov">
+  <div class="ov-wrap">
+
+    <!-- Hero header -->
+    <div class="ov-hero">
+      <div class="mark"><img src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Microphone/3D/microphone_3d.png" alt=""></div>
+      <div class="body">
+        <span class="eyebrow">SpeakLab.vn · Mockup overview</span>
+        <h1>Sitemap & design system</h1>
+        <p>9 màn hình mockup · phong cách violet+teal eLearning premium · Microsoft Fluent 3D Emoji.</p>
+      </div>
+    </div>
+
+    <!-- Palette -->
+    <h2>🎨 Brand palette</h2>
+    <div class="ov-pal">
+      <div class="ov-sw" style="background: #7C3AED;">
+        <div class="role">Primary</div>
+        <div class="hex">#7C3AED</div>
+      </div>
+      <div class="ov-sw" style="background: #14B8A6;">
+        <div class="role">AI Accent</div>
+        <div class="hex">#14B8A6</div>
+      </div>
+      <div class="ov-sw" style="background: #F43F5E;">
+        <div class="role">Alert</div>
+        <div class="hex">#F43F5E</div>
+      </div>
+      <div class="ov-sw" style="background: #1E1B4B;">
+        <div class="role">Navbar</div>
+        <div class="hex">#1E1B4B</div>
+      </div>
+      <div class="ov-sw light" style="background: #F8FAFC;">
+        <div class="role">Background</div>
+        <div class="hex">#F8FAFC</div>
+      </div>
+      <div class="ov-sw" style="background: #F59E0B;">
+        <div class="role">Warm accent</div>
+        <div class="hex">#F59E0B</div>
+      </div>
+    </div>
+
+    <!-- Stack -->
+    <h2>🧱 Tech stack</h2>
+    <div class="ov-stack">
+      <span class="ov-pill"><b>FE/BE</b> Next.js 15</span>
+      <span class="ov-pill"><b>UI</b> Tailwind + shadcn/ui</span>
+      <span class="ov-pill"><b>DB</b> Supabase self-hosted</span>
+      <span class="ov-pill"><b>Auth</b> Supabase Auth</span>
+      <span class="ov-pill"><b>AI</b> OpenAI (whisper · gpt-4o · gpt-4o-audio · tts-1-hd)</span>
+      <span class="ov-pill"><b>Hosting</b> Mac mini M4 + PM2</span>
+      <span class="ov-pill"><b>Tunnel</b> Cloudflared → speaklab.vn</span>
+      <span class="ov-pill"><b>Domain</b> speaklab.vn</span>
+    </div>
+
+    <!-- Mockup cards -->
+    <h2>🖼️ 9 màn hình mockup</h2>
+    <div class="ov-grid">
+
+      <a href="00-landing.html" class="ov-card">
+        <div class="top">
+          <div class="num">00</div>
+          <h3>Landing public</h3>
+        </div>
+        <div class="path">/ (public)</div>
+        <ul>
+          <li>Hero violet→teal gradient blob + 3D mascot</li>
+          <li>3 feature cards (AI giáo viên · Đề mới · Đo Band)</li>
+          <li>Pricing teaser Free + Premium</li>
+          <li>Testimonials học viên Việt + footer 5 cột</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="02-dashboard.html" class="ov-card">
+        <div class="top">
+          <div class="num">02</div>
+          <h3>Dashboard /home</h3>
+        </div>
+        <div class="path">/home</div>
+        <ul>
+          <li>Navbar dark navy + 6 pill tabs</li>
+          <li>Trial banner amber + greeting Linh 👋</li>
+          <li>Stat cards: streak 12 · band ring 6.5 · ngày thi 47</li>
+          <li>AI Insights gradient lime/teal + sidebar 4 task</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="03-onboarding.html" class="ov-card">
+        <div class="top">
+          <div class="num">03</div>
+          <h3>Onboarding 5 bước</h3>
+        </div>
+        <div class="path">/onboarding</div>
+        <ul>
+          <li>Step-by-step nav: Mục tiêu · Trình độ · Band · Thời gian · Topic</li>
+          <li>Mỗi step: 1 câu hỏi + cards/chips/slider</li>
+          <li>Welcome screen + ribbon "14 ngày trial"</li>
+          <li>Bottom mock-nav 6 dots, click jump</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="04-question-bank.html" class="ov-card">
+        <div class="top">
+          <div class="num">04</div>
+          <h3>Question Bank</h3>
+        </div>
+        <div class="path">/practice</div>
+        <ul>
+          <li>State A: 4 part tabs + search + 6 topic tile cards</li>
+          <li>State B: breadcrumb + 6 question cards 2-col</li>
+          <li>Mode toggle Học/Thi thử + Full Mock Topic CTA</li>
+          <li>Badge "MỚI THÁNG 4" lime · progress violet</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="05-practice-learn.html" class="ov-card">
+        <div class="top">
+          <div class="num">05</div>
+          <h3>Mode Học</h3>
+        </div>
+        <div class="path">/practice/[id]?mode=learn</div>
+        <ul>
+          <li>Hero gradient header + 3 band tabs (B6/B7/B8)</li>
+          <li>Sample paragraph với 3-color highlight (vocab/coll/idiom)</li>
+          <li>Sidebar: mind map + follow-up + shadowing lime</li>
+          <li>CTA "Sang Mode Thi thử" violet→teal gradient</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="06-practice-test.html" class="ov-card">
+        <div class="top">
+          <div class="num">06</div>
+          <h3>Mode Thi thử (1 câu)</h3>
+        </div>
+        <div class="path">/practice/[id]?mode=test</div>
+        <ul>
+          <li>3 state: Ready · Recording · Analyzing</li>
+          <li>Big mic 140px gradient violet→indigo, click → ghi âm</li>
+          <li>Recording: timer rose + waveform 24 bars violet→teal</li>
+          <li>Analyzing: 6-step pipeline + spinner violet/teal</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="07-mock-test.html" class="ov-card">
+        <div class="top">
+          <div class="num">07</div>
+          <h3>Mock Test full format</h3>
+        </div>
+        <div class="path">/mock-test</div>
+        <ul>
+          <li>6 state: Intro · P1 · P2 prep · P2 nói · P3 · Wrap</li>
+          <li>Cue card amber gradient (Topic + 4 bullet)</li>
+          <li>Timer + mic + part badges</li>
+          <li>Wrap summary table + "Xem kết quả" CTA</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+      <a href="08-result.html" class="ov-card">
+        <div class="top">
+          <div class="num">08</div>
+          <h3>Result / Scoring</h3>
+        </div>
+        <div class="path">/result/[attemptId]</div>
+        <ul>
+          <li>Hero violet gradient + band ring 6.5 + delta +0.5</li>
+          <li>4 criteria cards (Fluency/Lexical/Grammar/Pron)</li>
+          <li>Transcript với 4 inline highlight types + legend</li>
+          <li>Pronunciation table + so sánh Sample B7</li>
+        </ul>
+        <div class="arrow">Mở mockup →</div>
+      </a>
+
+    </div>
+
+    <div class="ov-foot">
+      <p><b>Cách xem:</b> click vào card hoặc mở trực tiếp file <code>mockups/XX-...html</code>.</p>
+      <p style="margin-top:6px;"><b>Source fragments:</b> không có frame wrap, dùng để copy paste vào Next.js — tại folder <code>source-fragments/</code>.</p>
+    </div>
+
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="indicator-bar">
+    <span id="indicator-text">Click an option above, then return to the terminal</span>
+  </div>
+
+</body>
+</html>

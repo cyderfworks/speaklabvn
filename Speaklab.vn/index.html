@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>SpeakLab.vn — Mockup Index</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F8FAFC;
+      color: #1E1B4B;
+      min-height: 100vh;
+      padding: 40px 24px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+
+    /* Hero violet→teal gradient */
+    .hero {
+      background: linear-gradient(135deg, #7C3AED 0%, #14B8A6 100%);
+      color: #FFFFFF;
+      padding: 40px 36px;
+      border-radius: 22px;
+      margin-bottom: 32px;
+      display: flex; align-items: center;
+      gap: 26px; flex-wrap: wrap;
+      box-shadow: 0 24px 50px rgba(124, 58, 237, 0.25);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; top: -100px; right: -100px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+    }
+    .hero .body { flex: 1; min-width: 240px; position: relative; z-index: 1; }
+    .hero .logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: 0.4px;
+      backdrop-filter: blur(4px);
+    }
+    .hero .logo .mark {
+      width: 22px; height: 22px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .hero .logo .mark img { width: 16px; height: 16px; }
+    .hero h1 {
+      font-size: 36px; font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+      line-height: 1.15;
+    }
+    .hero p { opacity: 0.95; max-width: 620px; font-size: 15px; }
+    .hero .meta {
+      margin-top: 18px;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .hero .meta span {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    h2 {
+      font-size: 13px; text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7C3AED;
+      margin: 32px 0 14px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover {
+      border-color: #7C3AED;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.1);
+    }
+    .card .num {
+      display: inline-block;
+      font-size: 11px;
+      color: #7C3AED;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .card h3 {
+      font-size: 16px; color: #1E1B4B;
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .card p { color: #64748B; font-size: 13px; line-height: 1.55; flex: 1; }
+    .card .arr {
+      color: #7C3AED;
+      font-size: 13px; font-weight: 600;
+      margin-top: 12px;
+      letter-spacing: 0.2px;
+    }
+    .card.featured {
+      border-color: #7C3AED;
+      background: linear-gradient(135deg, #FAF5FF, #F0FDFA);
+    }
+    .card.featured .num {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #7C3AED, #14B8A6);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .docs-card {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border-color: #FCD34D;
+    }
+    .docs-card .num { color: #92400E; }
+    .docs-card h3 { color: #78350F; }
+    .docs-card p { color: #92400E; }
+    .docs-card .arr { color: #B45309; }
+
+    .footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid #E2E8F0;
+      color: #64748B;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .footer code {
+      background: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #E2E8F0;
+      font-family: ui-monospace, "SF Mono", monospace;
+      font-size: 12px;
+      color: #7C3AED;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="hero">
+      <div class="body">
+        <div class="logo">
+          <span class="mark"><img src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Microphone/3D/microphone_3d.png" alt="SpeakLab"></span>
+          SpeakLab.vn
+        </div>
+        <h1>Mockup &amp; Spec dự án</h1>
+        <p>App luyện IELTS Speaking với AI · phong cách violet+teal eLearning premium · mascot 3D microphone Microsoft Fluent · clean cards Coursera/Skillshare-ish.</p>
+        <div class="meta">
+          <span>Next.js 15</span>
+          <span>Supabase self-hosted</span>
+          <span>OpenAI</span>
+          <span>Mac mini M4</span>
+          <span>speaklab.vn</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>📑 Tài liệu</h2>
+    <div class="grid">
+      <a href="README.md" class="card docs-card">
+        <div class="num">DECISIONS</div>
+        <h3>README.md</h3>
+        <p>Toàn bộ quyết định sản phẩm: scope, stack, AI flow, onboarding, UI direction violet+teal.</p>
+        <div class="arr">Đọc →</div>
+      </a>
+      <a href="docs/superpowers/specs/2026-04-29-speaklab-design.md" class="card docs-card">
+        <div class="num">SPEC</div>
+        <h3>Design spec v1.0</h3>
+        <p>Architecture, data flow, scoring pipeline, 8 mockup screens chi tiết, palette violet+teal.</p>
+        <div class="arr">Đọc →</div>
+      </a>
+    </div>
+
+    <h2>🎨 Mockup HTML (9 màn hình)</h2>
+    <div class="grid">
+
+      <a href="mockups/00-landing.html" class="card featured">
+        <div class="num">00 · LANDING</div>
+        <h3>Trang chủ public ✨</h3>
+        <p>Hero violet→teal gradient blob + 3D mic. Features · How it works · Pricing · Testimonials · Footer 5 cột.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/01-overview.html" class="card">
+        <div class="num">01 · OVERVIEW</div>
+        <h3>Sitemap & design system</h3>
+        <p>9 mockup cards + 6 palette swatches violet+teal+amber+navy + tech stack pills.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/02-dashboard.html" class="card">
+        <div class="num">02 · DASHBOARD</div>
+        <h3>LexieLingua-style /home</h3>
+        <p>Navbar dark navy + 6 pill tabs · trial banner amber · stat cards (streak/band/exam) · AI Insights gradient lime/teal · sidebar 4 task.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/03-onboarding.html" class="card">
+        <div class="num">03 · ONBOARDING</div>
+        <h3>5 bước + Welcome</h3>
+        <p>Step nav: Mục tiêu · Trình độ + slider · Band · Thời gian · Topic. Bottom mock-nav 6 dots, click jump giữa các state.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/04-question-bank.html" class="card">
+        <div class="num">04 · QUESTION BANK</div>
+        <h3>State A/B</h3>
+        <p>A: tabs Part 1/2/3 + 6 topic tile cards. B: breadcrumb + 6 question cards với badge "MỚI THÁNG 4". Click topic → state B.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/05-practice-learn.html" class="card">
+        <div class="num">05 · MODE HỌC</div>
+        <h3>Sample Band 6/7/8</h3>
+        <p>Hero gradient + 3 band tabs + sample paragraph 3-color highlight. Sidebar: mind map · follow-up · shadowing lime · CTA gradient.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/06-practice-test.html" class="card">
+        <div class="num">06 · MODE THI THỬ</div>
+        <h3>3 state Ready/Rec/Analyzing</h3>
+        <p>Mic 140px gradient violet→indigo · timer rose · waveform 24 bars violet→teal · 6-step pipeline analyzing.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/07-mock-test.html" class="card">
+        <div class="num">07 · MOCK TEST</div>
+        <h3>6 state full format</h3>
+        <p>Intro · P1 · P2 prep cue card amber · P2 nói · P3 · Wrap. Slim progress strip + 6-dot mock nav.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+      <a href="mockups/08-result.html" class="card">
+        <div class="num">08 · KẾT QUẢ</div>
+        <h3>Result / Scoring</h3>
+        <p>Hero violet ring 6.5 + delta · 4 criteria cards · transcript 4 inline highlight · pronunciation table · so sánh Band 7.</p>
+        <div class="arr">Mở mockup →</div>
+      </a>
+
+    </div>
+
+    <div class="footer">
+      <p><b>Cách xem:</b> mở file này (<code>index.html</code>) trong browser, hoặc click trực tiếp vào folder <code>mockups/</code>. Mỗi file <code>.html</code> là standalone — không cần server.</p>
+      <p style="margin-top:8px"><b>Source fragments:</b> <code>source-fragments/</code> chứa nội dung gốc chưa wrap frame — copy paste vào Next.js sau.</p>
+    </div>
+
+  </div>
+</body>
+</html>

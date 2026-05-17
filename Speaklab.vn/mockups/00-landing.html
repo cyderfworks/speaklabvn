@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SpeakLab — Mode Học</title>
+  <style>
+    /*
+     * BRAINSTORM COMPANION FRAME TEMPLATE
+     *
+     * This template provides a consistent frame with:
+     * - OS-aware light/dark theming
+     * - Fixed header and selection indicator bar
+     * - Scrollable main content area
+     * - CSS helpers for common UI patterns
+     *
+     * Content is injected via placeholder comment in #claude-content.
+     */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    /* ===== THEME VARIABLES ===== */
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e5e5e7;
+      --border: #d1d1d6;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --success: #34c759;
+      --warning: #ff9f0a;
+      --error: #ff3b30;
+      --selected-bg: #e8f4fd;
+      --selected-border: #0071e3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1d1d1f;
+        --bg-secondary: #2d2d2f;
+        --bg-tertiary: #3d3d3f;
+        --border: #424245;
+        --text-primary: #f5f5f7;
+        --text-secondary: #86868b;
+        --text-tertiary: #636366;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --selected-bg: rgba(10, 132, 255, 0.15);
+        --selected-border: #0a84ff;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ===== FRAME STRUCTURE ===== */
+    .header {
+      background: var(--bg-secondary);
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header h1 { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+    .header .status { font-size: 0.7rem; color: var(--success); display: flex; align-items: center; gap: 0.4rem; }
+    .header .status::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; }
+
+    .main { flex: 1; overflow-y: auto; }
+    #claude-content { padding: 2rem; min-height: 100%; }
+
+    .indicator-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 0.5rem 1.5rem;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .indicator-bar span {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+    .indicator-bar .selected-text {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .section { margin-bottom: 2rem; }
+    .label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+
+    /* ===== OPTIONS (for A/B/C choices) ===== */
+    .options { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .option:hover { border-color: var(--accent); }
+    .option.selected { background: var(--selected-bg); border-color: var(--selected-border); }
+    .option .letter {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      width: 1.75rem; height: 1.75rem;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option.selected .letter { background: var(--accent); color: white; }
+    .option .content { flex: 1; }
+    .option .content h3 { font-size: 0.95rem; margin-bottom: 0.15rem; }
+    .option .content p { color: var(--text-secondary); font-size: 0.85rem; margin: 0; }
+
+    /* ===== CARDS (for showing designs/mockups) ===== */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .card.selected { border-color: var(--selected-border); border-width: 2px; }
+    .card-image { background: var(--bg-tertiary); aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; }
+    .card-body { padding: 1rem; }
+    .card-body h3 { margin-bottom: 0.25rem; }
+    .card-body p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    /* ===== MOCKUP CONTAINER ===== */
+    .mockup {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .mockup-header {
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ===== SPLIT VIEW (side-by-side comparison) ===== */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+
+    /* ===== PROS/CONS ===== */
+    .pros-cons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+    .pros, .cons { background: var(--bg-secondary); border-radius: 8px; padding: 1rem; }
+    .pros h4 { color: var(--success); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .cons h4 { color: var(--error); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .pros ul, .cons ul { margin-left: 1.25rem; font-size: 0.85rem; color: var(--text-secondary); }
+    .pros li, .cons li { margin-bottom: 0.25rem; }
+
+    /* ===== PLACEHOLDER (for mockup areas) ===== */
+    .placeholder {
+      background: var(--bg-tertiary);
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== INLINE MOCKUP ELEMENTS ===== */
+    .mock-nav { background: var(--accent); color: white; padding: 0.75rem 1rem; display: flex; gap: 1.5rem; font-size: 0.9rem; }
+    .mock-sidebar { background: var(--bg-tertiary); padding: 1rem; min-width: 180px; }
+    .mock-content { padding: 1.5rem; flex: 1; }
+    .mock-button { background: var(--accent); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; }
+    .mock-input { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><a href="https://github.com/obra/superpowers" style="color: inherit; text-decoration: none;">Superpowers Brainstorming</a></h1>
+    <div class="status">Connected</div>
+  </div>
+
+  <div class="main">
+    <div id="claude-content">
+      <style>
+  /* ===== SPEAKLAB MODE HỌC — VIOLET + TEAL ===== */
+  .pl * { box-sizing: border-box; margin: 0; padding: 0; }
+  .pl {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+    color: #1E1B4B;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .pl a { color: inherit; text-decoration: none; }
+  .pl button { font-family: inherit; cursor: pointer; }
+
+  /* Navbar */
+  .pl-nav {
+    background: #1E1B4B;
+    color: #E0E7FF;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .pl-nav .logo {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 16px; font-weight: 700; color: #FFFFFF;
+  }
+  .pl-nav .logo .mark {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .pl-nav .logo .mark img { width: 18px; height: 18px; }
+  .pl-nav .tabs {
+    display: flex; gap: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 999px; padding: 4px;
+  }
+  .pl-nav .tabs a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    color: #C7D2FE;
+  }
+  .pl-nav .tabs a.active { background: #FFFFFF; color: #1E1B4B; font-weight: 600; }
+  .pl-nav .spacer { flex: 1; }
+  .pl-nav .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    font-weight: 700; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* Container */
+  .pl-wrap { max-width: 1200px; margin: 0 auto; padding: 22px 24px 40px; }
+
+  /* Breadcrumb */
+  .pl-bc {
+    color: #64748B; font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .pl-bc b { color: #1E1B4B; font-weight: 600; }
+
+  /* Hero header */
+  .pl-hero {
+    background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 60%, #F0FDFA 100%);
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+  }
+  .pl-hero .badges {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .pl-hero .badge {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .pl-hero .b-violet { background: #EDE9FE; color: #7C3AED; }
+  .pl-hero .b-blue { background: #DBEAFE; color: #1D4ED8; }
+  .pl-hero .b-lime { background: #ECFCCB; color: #4D7C0F; }
+  .pl-hero h1 {
+    font-size: 28px; color: #1E1B4B;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .pl-hero .vi {
+    color: #64748B;
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 18px;
+  }
+  .pl-hero .actions {
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pl-hero .ic-btn {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #1E1B4B;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pl-hero .ic-btn:hover { border-color: #7C3AED; color: #7C3AED; }
+  .pl-hero .modes {
+    margin-left: auto;
+    display: flex; gap: 4px;
+    background: #F1F5F9;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .pl-hero .modes button {
+    background: transparent; border: 0;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px; font-weight: 600;
+    color: #475569;
+  }
+  .pl-hero .modes button.active {
+    background: #FFFFFF; color: #1E1B4B;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06);
+  }
+
+  /* Body grid */
+  .pl-body {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 1000px) { .pl-body { grid-template-columns: 1fr; } }
+
+  /* Card */
+  .pl-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .pl-card h3 {
+    font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: #64748B;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .pl-card h3.heading-violet { color: #7C3AED; }
+  .pl-card h3.heading-teal { color: #14B8A6; }
+
+  /* Band tabs */
+  .pl-band-tabs {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .pl-band-tab {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #475569;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  .pl-band-tab.b6 { color: #BE123C; border-color: #FECACA; background: #FEF2F2; }
+  .pl-band-tab.b7.active { background: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; box-shadow: 0 4px 10px rgba(29,78,216,0.1); }
+  .pl-band-tab.b8 { color: #15803D; border-color: #BBF7D0; background: #F0FDF4; }
+  .pl-band-tab .ic { font-weight: 700; margin-right: 4px; }
+  .pl-spacer { flex: 1; }
+  .pl-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #475569;
+  }
+  .pl-toggle .sw {
+    width: 32px; height: 18px;
+    background: #14B8A6;
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+  }
+  .pl-toggle .sw::after {
+    content: "";
+    position: absolute;
+    top: 2px; right: 2px;
+    width: 14px; height: 14px;
+    background: #FFFFFF;
+    border-radius: 50%;
+  }
+
+  /* Sample meta */
+  .pl-meta-strip {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: #F8FAFC;
+    border: 1px dashed #C7D2FE;
+    border-radius: 10px;
+    font-size: 12px; color: #475569;
+    margin-bottom: 14px;
+  }
+  .pl-meta-strip span { display: inline-flex; align-items: center; gap: 4px; }
+  .pl-meta-strip b { color: #1E1B4B; font-weight: 700; }
+
+  /* Sample paragraph */
+  .pl-sample {
+    color: #1E1B4B;
+    font-size: 15px;
+    line-height: 1.85;
+    padding: 12px 0;
+  }
+  .pl-sample .vocab { background: #FEF3C7; padding: 1px 4px; border-radius: 4px; }
+  .pl-sample .coll { background: #DBEAFE; padding: 1px 4px; border-radius: 4px; }
+  .pl-sample .idiom { background: #FCE7F3; padding: 1px 4px; border-radius: 4px; }
+
+  /* VN translation */
+  .pl-vn {
+    background: #FFFBEB;
+    border-left: 3px solid #F59E0B;
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin: 14px 0;
+    color: #78350F;
+    font-size: 14px;
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .pl-legend {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: #475569;
+    margin-top: 8px;
+  }
+  .pl-legend .sw {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border-radius: 4px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Vocab list */
+  .pl-vocab-list { display: flex; flex-direction: column; gap: 10px; }
+  .pl-voc {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .pl-voc .head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .pl-voc .word { font-size: 15px; color: #1E1B4B; font-weight: 700; }
+  .pl-voc .ipa { font-size: 12px; color: #475569; font-family: ui-monospace, monospace; }
+  .pl-voc .type {
+    background: #EDE9FE; color: #7C3AED;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .pl-voc .vi { color: #64748B; font-size: 13px; margin-bottom: 4px; }
+  .pl-voc .ex {
+    font-size: 13px; color: #1E1B4B;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.5;
+  }
+  .pl-voc .ex em { color: #7C3AED; font-style: normal; font-weight: 600; }
+
+  /* ----- Sidebar ----- */
+  .pl-side {}
+  /* Mind map */
+  .pl-mind { text-align: center; padding: 8px; }
+  .pl-mind .center {
+    display: inline-block;
+    background: linear-gradient(135deg, #7C3AED, #14B8A6);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 14px rgba(124,58,237,0.2);
+  }
+  .pl-mind .branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pl-mind .br {
+    background: #F8FAFC;
+    border: 1px dashed #C7D2FE;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px; color: #1E1B4B;
+    font-weight: 600;
+  }
+  .pl-mind .br .em { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* Follow-up */
+  .pl-follow li {
+    list-style: none;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #1E1B4B;
+    display: flex; gap: 8px;
+  }
+  .pl-follow li::before {
+    content: "?";
+    background: #7C3AED;
+    color: #FFFFFF;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .pl-follow ul { padding: 0; }
+
+  /* Shadowing */
+  .pl-shadow {
+    background: linear-gradient(135deg, #ECFCCB, #D9F99D);
+    border: 1px solid #BEF264;
+  }
+  .pl-shadow h3 { color: #4D7C0F !important; }
+  .pl-shadow .line {
+    background: #FFFFFF;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+    color: #1E1B4B;
+  }
+  .pl-shadow .ck {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .pl-shadow .line.done .ck {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: #FFFFFF;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px;
+  }
+  .pl-shadow .line.done .ck::after { content: "✓"; }
+  .pl-shadow .line.done { opacity: 0.7; }
+
+  /* CTA card */
+  .pl-cta-card {
+    background: linear-gradient(135deg, #7C3AED 0%, #14B8A6 100%);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    margin-top: 16px;
+  }
+  .pl-cta-card h4 {
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .pl-cta-card p { font-size: 13px; opacity: 0.92; margin-bottom: 14px; }
+  .pl-cta-card a {
+    background: #FFFFFF;
+    color: #7C3AED;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 700;
+    display: inline-block;
+  }
+</style>
+
+<div class="pl">
+
+  <!-- Navbar -->
+  <nav class="pl-nav">
+    <a href="00-landing.html" class="logo">
+      <span class="mark"><img src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Microphone/3D/microphone_3d.png" alt=""></span>
+      SpeakLab
+    </a>
+    <div class="tabs">
+      <a href="02-dashboard.html">Trang chủ</a>
+      <a href="04-question-bank.html" class="active">Luyện tập</a>
+      <a href="07-mock-test.html">Mock Test</a>
+      <a>Câu tự thêm</a>
+      <a href="08-result.html">Tiến độ</a>
+    </div>
+    <div class="spacer"></div>
+    <span class="avatar">L</span>
+  </nav>
+
+  <div class="pl-wrap">
+
+    <div class="pl-bc">Luyện tập <span>›</span> Part 1 <span>›</span> 🏠 Hometown <span>›</span> <b>Câu 03</b></div>
+
+    <!-- Hero -->
+    <div class="pl-hero">
+      <div class="badges">
+        <span class="badge b-violet">PART 1</span>
+        <span class="badge b-blue">HOMETOWN</span>
+        <span class="badge b-lime">MỚI THÁNG 4</span>
+      </div>
+      <h1>What do you like most about your hometown?</h1>
+      <div class="vi">Bạn thích điều gì nhất ở quê mình?</div>
+      <div class="actions">
+        <button class="ic-btn">🔊 Nghe AI đọc</button>
+        <button class="ic-btn">★ Lưu câu</button>
+        <div class="modes">
+          <button class="active">📚 Mode Học</button>
+          <button onclick="window.location.href='06-practice-test.html'">🎙 Mode Thi thử</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body grid -->
+    <div class="pl-body">
+
+      <!-- Main column -->
+      <div class="pl-main">
+
+        <div class="pl-card">
+
+          <!-- Band tabs -->
+          <div class="pl-band-tabs">
+            <button class="pl-band-tab b6"><span class="ic">B6</span> Sample Band 6</button>
+            <button class="pl-band-tab b7 active"><span class="ic">B7</span> Sample Band 7</button>
+            <button class="pl-band-tab b8"><span class="ic">B8</span> Sample Band 8</button>
+            <div class="pl-spacer"></div>
+            <span class="pl-toggle">Dịch Việt <span class="sw"></span></span>
+          </div>
+
+          <!-- Meta strip -->
+          <div class="pl-meta-strip">
+            <span>📝 <b>87 từ</b></span>
+            <span>·</span>
+            <span>⚡ <b>142 wpm</b></span>
+            <span>·</span>
+            <span>🏗 Intro → Ý chính → Ví dụ → Kết</span>
+            <span>·</span>
+            <span>🎯 Est. band <b style="color:#1D4ED8;">7.0</b></span>
+          </div>
+
+          <!-- Sample paragraph -->
+          <div class="pl-sample">
+            What I love most about my hometown is probably the <span class="vocab">vibrant</span> atmosphere — it's a small town in central Vietnam, but it has this <span class="coll">amazing sense of community</span>. People know each other, they greet you on the street, and there's always something going on. I also really appreciate the food — local <span class="vocab">street food</span> there is <span class="idiom">second to none</span>. Whenever I go back, I feel like I <span class="idiom">recharge my batteries</span>; it's where I truly <span class="coll">feel at home</span>.
+          </div>
+
+          <!-- VN translation -->
+          <div class="pl-vn">
+            Điều mình yêu nhất ở quê có lẽ là không khí sôi động — đó là một thị trấn nhỏ ở miền Trung, nhưng có cái cảm giác cộng đồng tuyệt vời. Mọi người biết nhau, chào nhau ngoài đường, và luôn có gì đó đang diễn ra. Mình cũng rất thích đồ ăn — ẩm thực đường phố ở đó không gì sánh bằng. Mỗi lần về, mình như được sạc lại pin; đó là nơi mình thực sự cảm thấy thuộc về.
+          </div>
+
+          <!-- Legend -->
+          <div class="pl-legend">
+            <span><span class="sw" style="background:#FEF3C7;"></span> Vocab band 7+</span>
+            <span><span class="sw" style="background:#DBEAFE;"></span> Collocation</span>
+            <span><span class="sw" style="background:#FCE7F3;"></span> Idiom / phrase</span>
+          </div>
+        </div>
+
+        <!-- Vocab list -->
+        <div class="pl-card">
+          <h3 class="heading-violet">📖 Vocab phân tích chi tiết</h3>
+          <div class="pl-vocab-list">
+
+            <div class="pl-voc">
+              <div class="head">
+                <span class="word">vibrant</span>
+                <span class="ipa">/ˈvaɪbrənt/</span>
+                <span class="type">ADJ</span>
+              </div>
+              <div class="vi">sôi động, sống động — band 7+ thay cho "lively"</div>
+              <div class="ex">The city has a <em>vibrant</em> nightlife.</div>
+            </div>
+
+            <div class="pl-voc">
+              <div class="head">
+                <span class="word">amazing sense of community</span>
+                <span class="type">COLLOCATION</span>
+              </div>
+              <div class="vi">cảm giác cộng đồng tuyệt vời</div>
+              <div class="ex">Small towns often have an <em>amazing sense of community</em>.</div>
+            </div>
+
+            <div class="pl-voc">
+              <div class="head">
+                <span class="word">second to none</span>
+                <span class="type">IDIOM</span>
+              </div>
+              <div class="vi">không gì sánh bằng — idiom band 7+</div>
+              <div class="ex">The street food in Hue is <em>second to none</em>.</div>
+            </div>
+
+            <div class="pl-voc">
+              <div class="head">
+                <span class="word">recharge my batteries</span>
+                <span class="type">IDIOM</span>
+              </div>
+              <div class="vi">sạc lại năng lượng</div>
+              <div class="ex">I go to the countryside to <em>recharge my batteries</em>.</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="pl-side">
+
+        <!-- Mind map -->
+        <div class="pl-card">
+          <h3 class="heading-violet">🧠 Mind map ý tưởng</h3>
+          <div class="pl-mind">
+            <div class="center">What I love about hometown</div>
+            <div class="branches">
+              <div class="br"><span class="em">🍜</span>Food &amp; cuisine</div>
+              <div class="br"><span class="em">🤝</span>Friendly people</div>
+              <div class="br"><span class="em">🌿</span>Slow pace of life</div>
+              <div class="br"><span class="em">🏞</span>Nature &amp; scenery</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Follow-up -->
+        <div class="pl-card pl-follow">
+          <h3 class="heading-violet">💬 Examiner follow-up</h3>
+          <ul>
+            <li>Has it changed since you were a child?</li>
+            <li>Would you recommend it to tourists?</li>
+            <li>What's something you wish was different?</li>
+          </ul>
+        </div>
+
+        <!-- Shadowing -->
+        <div class="pl-card pl-shadow">
+          <h3>🎤 Shadowing — nhại theo</h3>
+          <div class="line done"><span class="ck"></span>What I love most about my hometown...</div>
+          <div class="line done"><span class="ck"></span>It has an amazing sense of community.</div>
+          <div class="line"><span class="ck"></span>Local street food is second to none.</div>
+          <div class="line"><span class="ck"></span>I feel like I recharge my batteries.</div>
+        </div>
+
+        <!-- CTA -->
+        <div class="pl-cta-card">
+          <h4>Sẵn sàng để tự nói thử?</h4>
+          <p>Ghi âm câu trả lời và để AI chấm 4 tiêu chí band IELTS.</p>
+          <a href="06-practice-test.html">🎙 Sang Mode Thi thử →</a>
+        </div>
+
+      </aside>
+    </div>
+
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="indicator-bar">
+    <span id="indicator-text">Click an option above, then return to the terminal</span>
+  </div>
+
+</body>
+</html>
